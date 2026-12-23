@@ -1,4 +1,4 @@
-ymlname: Daily Football Predictions
+name: Daily Football Predictions
 
 on:
   schedule:
