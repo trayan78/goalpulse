@@ -7,7 +7,6 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
 );
 
-// Смени тази парола с твоя тайна парола за админ панела
 const ADMIN_PASS = 'btagol2026';
 
 export default function Home() {
@@ -17,7 +16,6 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
 
-  // Админ състояния
   const [showAdmin, setShowAdmin] = useState(false);
   const [isAdminAuth, setIsAdminAuth] = useState(false);
   const [passInput, setPassInput] = useState('');
@@ -155,11 +153,9 @@ export default function Home() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#e5e7eb', color: '#1f2937' }}>
-      {/* Горна лента с лого BTAGOL (Око + Топка) */}
       <header style={{ backgroundColor: '#374151', color: '#ffffff', padding: '14px 20px', boxShadow: '0 2px 6px rgba(0,0,0,0.15)' }}>
         <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            {/* SVG Лого: Око с футболна топка */}
             <svg width="44" height="32" viewBox="0 0 64 44" fill="none">
               <path d="M2 22C10 8 21 2 32 2C43 2 54 8 62 22C54 36 43 42 32 42C21 42 10 36 2 22Z" fill="#f3f4f6" stroke="#10b981" strokeWidth="3"/>
               <circle cx="32" cy="22" r="13" fill="#1f2937" stroke="#10b981" strokeWidth="2"/>
@@ -179,16 +175,10 @@ export default function Home() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button
-              onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')}
-              style={{ backgroundColor: '#4b5563', color: '#fff', border: '1px solid #6b7280', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
-            >
+            <button onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')} style={{ backgroundColor: '#4b5563', color: '#fff', border: '1px solid #6b7280', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
               {lang === 'bg' ? '🇬🇧 EN' : '🇧🇬 BG'}
             </button>
-            <button
-              onClick={() => setShowAdmin(!showAdmin)}
-              style={{ backgroundColor: '#10b981', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
-            >
+            <button onClick={() => setShowAdmin(!showAdmin)} style={{ backgroundColor: '#10b981', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
               {showAdmin ? (lang === 'bg' ? 'Затвори Админ' : 'Close Admin') : (lang === 'bg' ? '⚙️ Админ' : '⚙️ Admin')}
             </button>
           </div>
@@ -196,7 +186,6 @@ export default function Home() {
       </header>
 
       <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '20px 16px' }}>
-        {/* Статистика лента */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' }}>
           <div style={{ backgroundColor: '#f3f4f6', padding: '14px', borderRadius: '10px', border: '1px solid #d1d5db', textAlign: 'center' }}>
             <div style={{ fontSize: '12px', color: '#6b7280' }}>{t.total}</div>
@@ -212,9 +201,9 @@ export default function Home() {
           </div>
         </div>
 
-        {/* АДМИН ПАНЕЛ */}
         {showAdmin && (
           <div style={{ backgroundColor: '#f9fafb', padding: '20px', borderRadius: '12px', border: '2px solid #9ca3af', marginBottom: '24px' }}>
             {!isAdminAuth ? (
               <form onSubmit={handleLogin} style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                 <strong>{lang === 'bg' ? 'Админ вход:' : 'Admin Login:'}</strong>
+                <input type="password" placeholder={lang === 'bg' ? 'Парола...' : 'Password...'} value={passInput} onChange={e => setPassInput(e.target.value)} style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #9ca3af' }} />
