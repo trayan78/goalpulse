@@ -1,7 +1,7 @@
 import os
 import requests
 import math
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
@@ -24,12 +24,13 @@ def poisson(k, lamb):
 
 def calculate_predictions(home_name_en, away_name_en, home_name_bg, away_name_bg):
     home_xg = 1.55
-    away_xg = 1.15
+    away_xg = 1.20
 
     best_score = "1:0"
     max_prob = 0
     prob_1, prob_x, prob_2 = 0, 0, 0
     prob_over25 = 0
+    prob_btts = 0
 
     for h in range(6):
         for a in range(6):
@@ -45,6 +46,8 @@ def calculate_predictions(home_name_en, away_name_en, home_name_bg, away_name_bg
                 prob_2 += p
             if (h + a) > 2.5:
                 prob_over25 += p
+            if h >= 1 and a >= 1:
+                prob_btts += p
 
     if prob_1 >= prob_2 and prob_1 >= prob_x:
         pred_1x2 = "1"
@@ -59,23 +62,26 @@ def calculate_predictions(home_name_en, away_name_en, home_name_bg, away_name_bg
         ht_ft = "X/X"
         conf = 55
 
-    goals_bg = "Над 2.5 гола" if prob_over25 > 0.50 else "Под 2.5 гола"
-    goals_en = "Over 2.5 goals" if prob_over25 > 0.50 else "Under 2.5 goals"
+    goals_txt = "Над 2.5 / Over 2.5" if prob_over25 > 0.50 else "Под 2.5 / Under 2.5"
+    btts_txt = "Да / Yes" if prob_btts > 0.52 else "Не / No"
 
     analysis_bg = (
-        f"Статистическият модел дава предимство на {home_name_bg} срещу {away_name_bg}. "
-        f"Очаква се динамичен двубой с прогноза {pred_1x2} и най-вероятен точен резултат {best_score}."
+        f"Статистическият модел на BTAGOL дава предимство на {home_name_bg} срещу {away_name_bg}. "
+        f"Очаква се интересен мач с основна прогноза {pred_1x2}, Гол/Гол: {btts_txt.split(' / ')[0]} и точен резултат {best_score}."
     )
     analysis_en = (
-        f"The statistical model gives an edge to {home_name_en} against {away_name_en}. "
-        f"A competitive match is expected with a {pred_1x2} tip and most likely score {best_score}."
+        f"BTAGOL statistical model gives an edge to {home_name_en} against {away_name_en}. "
+        f"An intriguing clash is expected with main tip {pred_1x2}, BTTS: {btts_txt.split(' / ')[1]} and correct score {best_score}."
     )
 
-    return pred_1x2, f"{goals_bg} / {goals_en}", best_score, ht_ft, conf, analysis_bg, analysis_en
+    return pred_1x2, goals_txt, btts_txt, best_score, ht_ft, conf, analysis_bg, analysis_en
 
 def run():
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    url = "https://" + "api.football-data.org/v4/matches?dateFrom=" + today + "&dateTo=" + today
+    now = datetime.now(timezone.utc)
+    yesterday = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+    today = now.strftime("%Y-%m-%d")
+
+    url = "https://" + "api.football-data.org/v4/matches?dateFrom=" + yesterday + "&dateTo=" + today
     headers = {"X-Auth-Token": FOOTBALL_API_KEY}
 
     resp = requests.get(url, headers=headers)
@@ -84,7 +90,7 @@ def run():
         return
 
     matches = resp.json().get("matches", [])
-    print(f"Намерени мачове за днес: {len(matches)}")
+    print(f"Обработвани мачове: {len(matches)}")
 
     sb_headers = {
         "apikey": SUPABASE_KEY,
@@ -95,17 +101,41 @@ def run():
 
     for m in matches:
         ext_id = m["id"]
+        match_status = m["status"]
+
+        # Автоматично отчитане на завършили мачове
+        if match_status == "FINISHED":
+            ft = m.get("score", {}).get("fullTime", {})
+            h_goals = ft.get("home")
+            a_goals = ft.get("away")
+            if h_goals is not None and a_goals is not None:
+                actual_score = f"{h_goals}:{a_goals}"
+                actual_1x2 = "1" if h_goals > a_goals else ("2" if a_goals > h_goals else "X")
+
+                check_r = requests.get(
+                    f"{SUPABASE_URL}/rest/v1/matches?external_id=eq.{ext_id}",
+                    headers=sb_headers
+                )
+                if check_r.status_code == 200 and len(check_r.json()) > 0:
+                    existing = check_r.json()[0]
+                    is_won = "won" if existing.get("prediction_1x2") == actual_1x2 else "lost"
+                    requests.patch(
+                        f"{SUPABASE_URL}/rest/v1/matches?external_id=eq.{ext_id}",
+                        json={"actual_score": actual_score, "status": is_won},
+                        headers=sb_headers
+                    )
+                    print(f"Обновен резултат: {ext_id} -> {actual_score} ({is_won})")
+            continue
+
+        # Добавяне на предстоящи мачове
         match_date = m["utcDate"]
         league_en = m["competition"]["name"]
         league_bg = LEAGUES_BG.get(league_en, league_en)
-
         home_en = m["homeTeam"]["shortName"] or m["homeTeam"]["name"]
         away_en = m["awayTeam"]["shortName"] or m["awayTeam"]["name"]
-        home_bg = home_en
-        away_bg = away_en
 
-        pred_1x2, pred_goals, score, ht_ft, conf, an_bg, an_en = calculate_predictions(
-            home_en, away_en, home_bg, away_bg
+        pred_1x2, pred_goals, pred_btts, score, ht_ft, conf, an_bg, an_en = calculate_predictions(
+            home_en, away_en, home_en, away_en
         )
 
         payload = {
@@ -113,12 +143,13 @@ def run():
             "match_date": match_date,
             "league_bg": league_bg,
             "league_en": league_en,
-            "home_team_bg": home_bg,
+            "home_team_bg": home_en,
             "home_team_en": home_en,
-            "away_team_bg": away_bg,
+            "away_team_bg": away_en,
             "away_team_en": away_en,
             "prediction_1x2": pred_1x2,
             "prediction_goals": pred_goals,
+            "prediction_btts": pred_btts,
             "correct_score": score,
             "ht_ft": ht_ft,
             "confidence": conf,
@@ -126,8 +157,7 @@ def run():
             "analysis_en": an_en
         }
 
-        r = requests.post(f"{SUPABASE_URL}/rest/v1/matches", json=payload, headers=sb_headers)
-        print(f"Записан: {home_en} - {away_en} -> {r.status_code}")
+        requests.post(f"{SUPABASE_URL}/rest/v1/matches", json=payload, headers=sb_headers)
 
 if __name__ == "__main__":
     run()
