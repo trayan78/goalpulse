@@ -251,7 +251,11 @@ export default function Home() {
       '© ' + new Date().getFullYear() + ' BTAGOL • ' + (lang === 'bg' ? 'Всички прогнози са със статистическа и информативна цел (18+).' : 'All predictions are for statistical and informational purposes (18+).')
     )
   );
+}      '© ' + new Date().getFullYear() + ' BTAGOL • ' + (lang === 'bg' ? 'Всички прогнози са със статистическа и информативна цел (18+).' : 'All predictions are for statistical and informational purposes (18+).')
+    )
+  );
 }
+
 
       
         
