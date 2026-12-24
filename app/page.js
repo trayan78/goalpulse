@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
@@ -8,6 +8,7 @@ const supabase = createClient(
 );
 
 const ADMIN_PASS = 'btagol2026';
+const h = React.createElement;
 
 export default function Home() {
   const [lang, setLang] = useState('bg');
@@ -35,19 +36,12 @@ export default function Home() {
     status: 'pending', actual_score: ''
   });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useEffect(() => { fetchData(); }, []);
 
   async function fetchData() {
     setLoading(true);
-    const { data } = await supabase
-      .from('matches')
-      .select('*')
-      .order('match_date', { ascending: false })
-      .limit(100);
+    const { data } = await supabase.from('matches').select('*').order('match_date', { ascending: false }).limit(100);
     if (data) setMatches(data);
-
     const { data: vData } = await supabase.rpc('increment_visitors');
     if (vData) setVisitors(vData);
     setLoading(false);
@@ -55,11 +49,8 @@ export default function Home() {
 
   function handleLogin(e) {
     e.preventDefault();
-    if (passInput === ADMIN_PASS) {
-      setIsAdminAuth(true);
-    } else {
-      alert(lang === 'bg' ? 'Грешна парола!' : 'Wrong password!');
-    }
+    if (passInput === ADMIN_PASS) setIsAdminAuth(true);
+    else alert(lang === 'bg' ? 'Грешна парола!' : 'Wrong password!');
   }
 
   function startEdit(m) {
@@ -84,32 +75,17 @@ export default function Home() {
 
   async function handleSaveMatch(e) {
     e.preventDefault();
-    const payload = {
-      ...form,
-      match_date: new Date(form.match_date).toISOString(),
-      confidence: Number(form.confidence),
-      is_manual: true
-    };
-
-    if (editId) {
-      await supabase.from('matches').update(payload).eq('id', editId);
-    } else {
-      await supabase.from('matches').insert([payload]);
-    }
+    const payload = { ...form, match_date: new Date(form.match_date).toISOString(), confidence: Number(form.confidence), is_manual: true };
+    if (editId) await supabase.from('matches').update(payload).eq('id', editId);
+    else await supabase.from('matches').insert([payload]);
     setEditId(null);
     setForm({
       match_date: new Date().toISOString().slice(0, 16),
-      league_bg: '', league_en: '',
-      home_team_bg: '', home_team_en: '',
-      away_team_bg: '', away_team_en: '',
-      prediction_1x2: '1',
-      prediction_goals: 'Над 2.5 / Over 2.5',
-      prediction_btts: 'Да / Yes',
-      correct_score: '2:1',
-      ht_ft: '1/1',
-      confidence: 75,
-      analysis_bg: '', analysis_en: '',
-      status: 'pending', actual_score: ''
+      league_bg: '', league_en: '', home_team_bg: '', home_team_en: '',
+      away_team_bg: '', away_team_en: '', prediction_1x2: '1',
+      prediction_goals: 'Над 2.5 / Over 2.5', prediction_btts: 'Да / Yes',
+      correct_score: '2:1', ht_ft: '1/1', confidence: 75,
+      analysis_bg: '', analysis_en: '', status: 'pending', actual_score: ''
     });
     fetchData();
     alert(lang === 'bg' ? 'Записано успешно!' : 'Saved successfully!');
@@ -151,59 +127,52 @@ export default function Home() {
     pending: lang === 'bg' ? 'ОЧАКВА СЕ' : 'PENDING'
   };
 
-  return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#e5e7eb', color: '#1f2937' }}>
-      <header style={{ backgroundColor: '#374151', color: '#ffffff', padding: '14px 20px', boxShadow: '0 2px 6px rgba(0,0,0,0.15)' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <svg width="44" height="32" viewBox="0 0 64 44" fill="none">
-              <path d="M2 22C10 8 21 2 32 2C43 2 54 8 62 22C54 36 43 42 32 42C21 42 10 36 2 22Z" fill="#f3f4f6" stroke="#10b981" strokeWidth="3"/>
-              <circle cx="32" cy="22" r="13" fill="#1f2937" stroke="#10b981" strokeWidth="2"/>
-              <polygon points="32,14 37,18 35,24 29,24 27,18" fill="#ffffff"/>
-              <line x1="32" y1="9" x2="32" y2="14" stroke="#ffffff" strokeWidth="1.5"/>
-              <line x1="43" y1="16" x2="37" y2="18" stroke="#ffffff" strokeWidth="1.5"/>
-              <line x1="39" y1="31" x2="35" y2="24" stroke="#ffffff" strokeWidth="1.5"/>
-              <line x1="25" y1="31" x2="29" y2="24" stroke="#ffffff" strokeWidth="1.5"/>
-              <line x1="21" y1="16" x2="27" y2="18" stroke="#ffffff" strokeWidth="1.5"/>
-            </svg>
-            <div>
-              <div style={{ fontSize: '24px', fontWeight: '900', letterSpacing: '1.5px', lineHeight: 1 }}>
-                BTA<span style={{ color: '#10b981' }}>GOL</span>
-              </div>
-              <div style={{ fontSize: '11px', color: '#d1d5db', marginTop: '2px' }}>{t.subtitle}</div>
-            </div>
-          </div>
+  const logoSvg = h('svg', { width: 44, height: 32, viewBox: '0 0 64 44', fill: 'none' },
+    h('path', { d: 'M2 22C10 8 21 2 32 2C43 2 54 8 62 22C54 36 43 42 32 42C21 42 10 36 2 22Z', fill: '#f3f4f6', stroke: '#10b981', strokeWidth: 3 }),
+    h('circle', { cx: 32, cy: 22, r: 13, fill: '#1f2937', stroke: '#10b981', strokeWidth: 2 }),
+    h('polygon', { points: '32,14 37,18 35,24 29,24 27,18', fill: '#ffffff' }),
+    h('line', { x1: 32, y1: 9, x2: 32, y2: 14, stroke: '#ffffff', strokeWidth: 1.5 }),
+    h('line', { x1: 43, y1: 16, x2: 37, y2: 18, stroke: '#ffffff', strokeWidth: 1.5 }),
+    h('line', { x1: 39, y1: 31, x2: 35, y2: 24, stroke: '#ffffff', strokeWidth: 1.5 }),
+    h('line', { x1: 25, y1: 31, x2: 29, y2: 24, stroke: '#ffffff', strokeWidth: 1.5 }),
+    h('line', { x1: 21, y1: 16, x2: 27, y2: 18, stroke: '#ffffff', strokeWidth: 1.5 })
+  );
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')} style={{ backgroundColor: '#4b5563', color: '#fff', border: '1px solid #6b7280', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
-              {lang === 'bg' ? '🇬🇧 EN' : '🇧🇬 BG'}
-            </button>
-            <button onClick={() => setShowAdmin(!showAdmin)} style={{ backgroundColor: '#10b981', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
-              {showAdmin ? (lang === 'bg' ? 'Затвори Админ' : 'Close Admin') : (lang === 'bg' ? '⚙️ Админ' : '⚙️ Admin')}
-            </button>
-          </div>
-        </div>
-      </header>
+  const inpStyle = { padding: '8px', borderRadius: '6px', border: '1px solid #ccc' };
 
-      <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '20px 16px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' }}>
-          <div style={{ backgroundColor: '#f3f4f6', padding: '14px', borderRadius: '10px', border: '1px solid #d1d5db', textAlign: 'center' }}>
-            <div style={{ fontSize: '12px', color: '#6b7280' }}>{t.total}</div>
-            <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#111827' }}>{matches.length}</div>
-          </div>
-          <div style={{ backgroundColor: '#f3f4f6', padding: '14px', borderRadius: '10px', border: '1px solid #d1d5db', textAlign: 'center' }}>
-            <div style={{ fontSize: '12px', color: '#6b7280' }}>{t.winRate}</div>
-            <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#059669' }}>{winRate}%</div>
-          </div>
-          <div style={{ backgroundColor: '#f3f4f6', padding: '14px', borderRadius: '10px', border: '1px solid #d1d5db', textAlign: 'center' }}>
-            <div style={{ fontSize: '12px', color: '#6b7280' }}>{t.visitors}</div>
-            <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#111827' }}>{visitors}</div>
-          </div>
-        </div>
-
-        {showAdmin && (
-          <div style={{ backgroundColor: '#f9fafb', padding: '20px', borderRadius: '12px', border: '2px solid #9ca3af', marginBottom: '24px' }}>
-            {!isAdminAuth ? (
-              <form onSubmit={handleLogin} style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                <strong>{lang === 'bg' ? 'Админ вход:' : 'Admin Login:'}</strong>
-                <input type="password" placeholder={lang === 'bg' ? 'Парола...' : 'Password...'} value={passInput} onChange={e => setPassInput(e.target.value)} style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #9ca3af' }} />
+  return h('div', { style: { minHeight: '100vh', backgroundColor: '#e5e7eb', color: '#1f2937' } },
+    h('header', { style: { backgroundColor: '#374151', color: '#ffffff', padding: '14px 20px', boxShadow: '0 2px 6px rgba(0,0,0,0.15)' } },
+      h('div', { style: { maxWidth: '1000px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' } },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } },
+          logoSvg,
+          h('div', null,
+            h('div', { style: { fontSize: '24px', fontWeight: '900', letterSpacing: '1.5px', lineHeight: 1 } }, 'BTA', h('span', { style: { color: '#10b981' } }, 'GOL')),
+            h('div', { style: { fontSize: '11px', color: '#d1d5db', marginTop: '2px' } }, t.subtitle)
+          )
+        ),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+          h('button', { onClick: () => setLang(lang === 'bg' ? 'en' : 'bg'), style: { backgroundColor: '#4b5563', color: '#fff', border: '1px solid #6b7280', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' } }, lang === 'bg' ? '🇬🇧 EN' : '🇧🇬 BG'),
+          h('button', { onClick: () => setShowAdmin(!showAdmin), style: { backgroundColor: '#10b981', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' } }, showAdmin ? (lang === 'bg' ? 'Затвори Админ' : 'Close Admin') : (lang === 'bg' ? '⚙️ Админ' : '⚙️ Admin'))
+        )
+      )
+    ),
+    h('main', { style: { maxWidth: '1000px', margin: '0 auto', padding: '20px 16px' } },
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' } },
+        h('div', { style: { backgroundColor: '#f3f4f6', padding: '14px', borderRadius: '10px', border: '1px solid #d1d5db', textAlign: 'center' } },
+          h('div', { style: { fontSize: '12px', color: '#6b7280' } }, t.total),
+          h('div', { style: { fontSize: '22px', fontWeight: 'bold', color: '#111827' } }, matches.length)
+        ),
+        h('div', { style: { backgroundColor: '#f3f4f6', padding: '14px', borderRadius: '10px', border: '1px solid #d1d5db', textAlign: 'center' } },
+          h('div', { style: { fontSize: '12px', color: '#6b7280' } }, t.winRate),
+          h('div', { style: { fontSize: '22px', fontWeight: 'bold', color: '#059669' } }, winRate + '%')
+        ),
+        h('div', { style: { backgroundColor: '#f3f4f6', padding: '14px', borderRadius: '10px', border: '1px solid #d1d5db', textAlign: 'center' } },
+          h('div', { style: { fontSize: '12px', color: '#6b7280' } }, t.visitors),
+          h('div', { style: { fontSize: '22px', fontWeight: 'bold', color: '#111827' } }, visitors)
+        )
+      ),
+      showAdmin && h('div', { style: { backgroundColor: '#f9fafb', padding: '20px', borderRadius: '12px', border: '2px solid #9ca3af', marginBottom: '24px' } },
+        !isAdminAuth ? h('form', { onSubmit: handleLogin, style: { display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' } },
+          h('strong', null, lang === 'bg' ? 'Админ вход:' : 'Admin Login:'),
+          h('input', { type: 'password', placeholder: lang === 'bg' ? 'Парола...' : 'Password...', value: passInput, onChange: e => setPassInput(e.target.value), style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #9ca3af' } }),
+          h('button', { type: 'submit', style: { backgroundColor: '#374151', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer' } }, lang === 'bg' ? 'Влез' : 'Login')
