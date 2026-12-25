@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 
 const h = React.createElement;
-const SUPABASE_URL = "https://" + "duprptfguoljrivmmgfv.supabase.co";
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_oedkXwKf4leqJ0i264t_VA_5kYTEBSo";
 const ADMIN_PASSWORD = "btagol2026";
 
@@ -31,18 +31,12 @@ export default function BtagolApp() {
   const [adminAuth, setAdminAuth] = useState(false);
   const [adminPass, setAdminPass] = useState("");
   const [form, setForm] = useState({
-    league_bg: "Висша лига",
-    league_en: "Premier League",
-    home_team_bg: "",
-    away_team_bg: "",
+    league_bg: "Висша лига", league_en: "Premier League",
+    home_team_bg: "", away_team_bg: "",
     match_date: new Date().toISOString().slice(0, 16),
-    prediction_1x2: "1",
-    prediction_goals: "Над 2.5 / Over 2.5",
-    prediction_btts: "Да / Yes",
-    correct_score: "2:1",
-    ht_ft: "1/1",
-    confidence: 78,
-    analysis_bg: "",
+    prediction_1x2: "1", prediction_goals: "Над 2.5 / Over 2.5",
+    prediction_btts: "Да / Yes", correct_score: "2:1",
+    ht_ft: "1/1", confidence: 78, analysis_bg: "",
   });
 
   const fetchMatches = async () => {
@@ -55,11 +49,8 @@ export default function BtagolApp() {
         const data = await res.json();
         setMatches(Array.isArray(data) ? data : []);
       }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
+    } catch (e) { console.error(e); }
+    finally { setLoading(false); }
   };
 
   useEffect(() => { fetchMatches(); }, []);
@@ -99,11 +90,8 @@ export default function BtagolApp() {
   const getOdd = (c) => Math.max(1.35, Math.min(3.4, Number(((100 / (c || 65)) * 1.15).toFixed(2))));
 
   const toggleSlip = (m) => {
-    if (betSlip.some((b) => b.id === m.id)) {
-      setBetSlip(betSlip.filter((b) => b.id !== m.id));
-    } else {
-      setBetSlip([...betSlip, { id: m.id, home: lang === "bg" ? m.home_team_bg : m.home_team_en, away: lang === "bg" ? m.away_team_bg : m.away_team_en, pick: m.prediction_1x2, odd: getOdd(m.confidence) }]);
-    }
+    if (betSlip.some((b) => b.id === m.id)) setBetSlip(betSlip.filter((b) => b.id !== m.id));
+    else setBetSlip([...betSlip, { id: m.id, home: lang === "bg" ? m.home_team_bg : m.home_team_en, away: lang === "bg" ? m.away_team_bg : m.away_team_en, pick: m.prediction_1x2, odd: getOdd(m.confidence) }]);
   };
 
   const totalOdds = betSlip.length ? Number(betSlip.reduce((a, b) => a * b.odd, 1).toFixed(2)) : 0;
@@ -113,24 +101,17 @@ export default function BtagolApp() {
     if (navigator.clipboard) navigator.clipboard.writeText(txt);
     alert(lang === "bg" ? "Прогнозата е копирана!" : "Copied!");
   };
-
   const handleAddMatch = async (e) => {
     e.preventDefault();
     const payload = {
       external_id: Math.floor(Math.random() * 10000000),
       match_date: new Date(form.match_date).toISOString(),
-      league_bg: form.league_bg,
-      league_en: form.league_en,
-      home_team_bg: form.home_team_bg,
-      home_team_en: form.home_team_bg,
-      away_team_bg: form.away_team_bg,
-      away_team_en: form.away_team_bg,
-      prediction_1x2: form.prediction_1x2,
-      prediction_goals: form.prediction_goals,
-      prediction_btts: form.prediction_btts,
-      correct_score: form.correct_score,
-      ht_ft: form.ht_ft,
-      confidence: Number(form.confidence),
+      league_bg: form.league_bg, league_en: form.league_en,
+      home_team_bg: form.home_team_bg, home_team_en: form.home_team_bg,
+      away_team_bg: form.away_team_bg, away_team_en: form.away_team_bg,
+      prediction_1x2: form.prediction_1x2, prediction_goals: form.prediction_goals,
+      prediction_btts: form.prediction_btts, correct_score: form.correct_score,
+      ht_ft: form.ht_ft, confidence: Number(form.confidence),
       analysis_bg: form.analysis_bg || "Анализ за " + form.home_team_bg + " - " + form.away_team_bg,
       analysis_en: form.analysis_bg || "Analysis for " + form.home_team_bg + " - " + form.away_team_bg,
     };
@@ -147,13 +128,9 @@ export default function BtagolApp() {
   };
 
   const t = {
-    bg: darkMode ? "#0b111e" : "#f1f5f9",
-    card: darkMode ? "#131c2e" : "#ffffff",
-    border: darkMode ? "#22304a" : "#cbd5e1",
-    text: darkMode ? "#f1f5f9" : "#0f172a",
-    muted: darkMode ? "#94a3b8" : "#64748b",
-    accent: "#10b981",
-    inp: darkMode ? "#0d1525" : "#f8fafc",
+    bg: darkMode ? "#0b111e" : "#f1f5f9", card: darkMode ? "#131c2e" : "#ffffff",
+    border: darkMode ? "#22304a" : "#cbd5e1", text: darkMode ? "#f1f5f9" : "#0f172a",
+    muted: darkMode ? "#94a3b8" : "#64748b", accent: "#10b981", inp: darkMode ? "#0d1525" : "#f8fafc",
   };
 
   const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
@@ -192,3 +169,41 @@ export default function BtagolApp() {
           )
         )
       ),
+      featured && h("div", { style: { background: "linear-gradient(135deg, rgba(16,185,129,0.18), rgba(19,28,46,0.95))", border: "1px solid rgba(16,185,129,0.5)", borderRadius: "16px", padding: "20px", marginBottom: "24px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "16px" } },
+        h("div", null,
+          h("span", { style: { background: t.accent, color: "#052e16", fontWeight: "800", fontSize: "11px", padding: "4px 8px", borderRadius: "6px" } }, lang === "bg" ? "ТОП ПРОГНОЗА НА ДЕНЯ" : "TOP PICK"),
+          h("div", { style: { fontSize: "12px", color: t.muted, marginTop: "6px" } }, (lang === "bg" ? featured.league_bg : featured.league_en) + " • " + fmtDate(featured.match_date)),
+          h("h2", { style: { margin: "6px 0", fontSize: "22px" } }, featured.home_team_bg, h("span", { style: { color: t.accent } }, " VS "), featured.away_team_bg),
+          h("div", { style: { fontSize: "14px" } }, "Знак: ", h("strong", { style: { color: t.accent } }, featured.prediction_1x2), " • Увереност: ", h("strong", null, featured.confidence + "%"))
+        ),
+        h("div", { style: { display: "flex", gap: "10px" } },
+          h("button", { onClick: () => setModalMatch(featured), style: btn(true) }, lang === "bg" ? "Виж анализ" : "Analysis"),
+          h("button", { onClick: () => toggleSlip(featured), style: btn(false) }, betSlip.some((b) => b.id === featured.id) ? "Във фиша" : "+ Добави във фиш")
+        )
+      ),
+      h("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "12px", marginBottom: "18px" } },
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
+          LEAGUES.map((l) => h("button", { key: l.id, onClick: () => setSelectedLeague(l.id), style: { ...btn(selectedLeague === l.id), borderRadius: "99px" } }, lang === "bg" ? l.bg : l.en))
+        ),
+        h("input", { type: "text", value: searchQuery, onChange: (e) => setSearchQuery(e.target.value), placeholder: lang === "bg" ? "Търси отбор..." : "Search team...", style: { ...inp, width: "240px" } })
+      ),
+      h("div", { style: { display: "flex", gap: "8px", borderBottom: "1px solid " + t.border, paddingBottom: "12px", marginBottom: "20px" } },
+        [{ id: "upcoming", bg: "Предстоящи", en: "Upcoming" }, { id: "all", bg: "Всички мачове", en: "All" }, { id: "archive", bg: "Архив", en: "Archive" }].map((tab) =>
+          h("button", { key: tab.id, onClick: () => setActiveTab(tab.id), style: { padding: "8px 16px", borderRadius: "8px", border: "none", background: activeTab === tab.id ? "rgba(16,185,129,0.2)" : "transparent", color: activeTab === tab.id ? t.accent : t.muted, fontWeight: "700", cursor: "pointer" } }, lang === "bg" ? tab.bg : tab.en)
+        )
+      ),
+      h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "24px", alignItems: "start" } },
+        h("div", { style: { gridColumn: "span 2", display: "flex", flexDirection: "column", gap: "14px" } },
+          loading ? h("div", { style: { padding: "40px", textAlign: "center", background: t.card, borderRadius: "12px" } }, "Зареждане...") :
+          filtered.length === 0 ? h("div", { style: { padding: "40px", textAlign: "center", background: t.card, borderRadius: "12px", border: "1px solid " + t.border } }, lang === "bg" ? "Няма намерени мачове. Добавете прогноза през бутон Админ." : "No matches found.") :
+          filtered.map((m) => {
+            const inSlip = betSlip.some((b) => b.id === m.id);
+            return h("div", { key: m.id, style: { background: t.card, border: "1px solid " + (inSlip ? t.accent : t.border), borderRadius: "14px", padding: "18px" } },
+              h("div", { style: { display: "flex", justifyContent: "space-between", fontSize: "12px", color: t.muted, marginBottom: "10px" } },
+                h("span", null, (lang === "bg" ? m.league_bg : m.league_en) + " • " + fmtDate(m.match_date)),
+                m.status === "won" && h("span", { style: { color: t.accent, fontWeight: "700" } }, "ПОЗНАТ (" + m.actual_score + ")"),
+                m.status === "lost" && h("span", { style: { color: "#ef4444", fontWeight: "700" } }, "НЕПОЗНАТ (" + m.actual_score + ")")
+              ),
+              h("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "12px" } },
+                h("div", { style: { fontSize: "18px", fontWeight: "800" } }, m.home_team_bg, h("span", { style: { color: t.muted, fontWeight: "400" } }, " vs "), m.away_team_bg),
+                h("div", { style: { display: "flex", gap: "8px" } },
