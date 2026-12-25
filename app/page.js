@@ -2,8 +2,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 
 const h = React.createElement;
-const PROJECT_REF = "duprptfguoljrivmmgfv";
-const SUPABASE_URL = "https://" + PROJECT_REF + ".supabase.co";
+const SUPABASE_URL = "https://" + "duprptfguoljrivmmgfv.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_oedkXwKf4leqJ0i264t_VA_5kYTEBSo";
 const ADMIN_PASSWORD = "btagol2026";
 
@@ -66,9 +65,9 @@ export default function BtagolApp() {
   useEffect(() => { fetchMatches(); }, []);
 
   const stats = useMemo(() => {
-    const finished = matches.filter((m) => m.status === "won" || m.status === "lost");
+    const fin = matches.filter((m) => m.status === "won" || m.status === "lost");
     const won = matches.filter((m) => m.status === "won");
-    const winRate = finished.length ? Math.round((won.length / finished.length) * 100) : 78;
+    const winRate = fin.length ? Math.round((won.length / fin.length) * 100) : 78;
     const avgConf = matches.length ? Math.round(matches.reduce((a, m) => a + (m.confidence || 70), 0) / matches.length) : 76;
     return { total: matches.length, winRate, avgConf, wonCount: won.length };
   }, [matches]);
@@ -103,13 +102,7 @@ export default function BtagolApp() {
     if (betSlip.some((b) => b.id === m.id)) {
       setBetSlip(betSlip.filter((b) => b.id !== m.id));
     } else {
-      setBetSlip([...betSlip, {
-        id: m.id,
-        home: lang === "bg" ? m.home_team_bg : m.home_team_en,
-        away: lang === "bg" ? m.away_team_bg : m.away_team_en,
-        pick: m.prediction_1x2,
-        odd: getOdd(m.confidence),
-      }]);
+      setBetSlip([...betSlip, { id: m.id, home: lang === "bg" ? m.home_team_bg : m.home_team_en, away: lang === "bg" ? m.away_team_bg : m.away_team_en, pick: m.prediction_1x2, odd: getOdd(m.confidence) }]);
     }
   };
 
@@ -163,9 +156,9 @@ export default function BtagolApp() {
     inp: darkMode ? "#0d1525" : "#f8fafc",
   };
 
-  const fmtDate = (iso) => iso ? new Date(iso).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-  const btnStyle = (active) => ({ padding: "8px 14px", borderRadius: "8px", border: "1px solid " + (active ? t.accent : t.border), background: active ? t.accent : t.inp, color: active ? "#052e16" : t.text, fontWeight: "700", fontSize: "13px", cursor: "pointer" });
-  const inpStyle = { padding: "10px", borderRadius: "8px", border: "1px solid " + t.border, background: t.inp, color: t.text, fontSize: "14px", width: "100%", boxSizing: "border-box" };
+  const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
+  const btn = (act) => ({ padding: "8px 14px", borderRadius: "8px", border: "1px solid " + (act ? t.accent : t.border), background: act ? t.accent : t.inp, color: act ? "#052e16" : t.text, fontWeight: "700", fontSize: "13px", cursor: "pointer" });
+  const inp = { padding: "10px", borderRadius: "8px", border: "1px solid " + t.border, background: t.inp, color: t.text, fontSize: "14px", width: "100%", boxSizing: "border-box" };
 
   return h("div", { style: { minHeight: "100vh", backgroundColor: t.bg, color: t.text, fontFamily: "system-ui, sans-serif" } },
     h("header", { style: { backgroundColor: t.card, borderBottom: "1px solid " + t.border, position: "sticky", top: 0, zIndex: 40 } },
@@ -178,21 +171,24 @@ export default function BtagolApp() {
           )
         ),
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
-          h("button", { onClick: fetchMatches, style: btnStyle(false) }, lang === "bg" ? "Обнови" : "Refresh"),
-          h("button", { onClick: () => setDarkMode(!darkMode), style: btnStyle(false) }, darkMode ? (lang === "bg" ? "Светъл" : "Light") : (lang === "bg" ? "Тъмен" : "Dark")),
-          h("button", { onClick: () => setLang(lang === "bg" ? "en" : "bg"), style: btnStyle(false) }, lang === "bg" ? "EN" : "BG"),
-          h("button", { onClick: () => setShowAdmin(true), style: { ...btnStyle(false), background: "#1e293b", color: "#fff" } }, lang === "bg" ? "Админ" : "Admin")
+          h("button", { onClick: fetchMatches, style: btn(false) }, lang === "bg" ? "Обнови" : "Refresh"),
+          h("button", { onClick: () => setDarkMode(!darkMode), style: btn(false) }, darkMode ? (lang === "bg" ? "Светъл" : "Light") : (lang === "bg" ? "Тъмен" : "Dark")),
+          h("button", { onClick: () => setLang(lang === "bg" ? "en" : "bg"), style: btn(false) }, lang === "bg" ? "EN" : "BG"),
+          h("button", { onClick: () => setShowAdmin(true), style: { ...btn(false), background: "#1e293b", color: "#fff" } }, lang === "bg" ? "Админ" : "Admin")
         )
       )
     ),
-
     h("main", { style: { maxWidth: "1280px", margin: "0 auto", padding: "24px 20px" } },
       h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "14px", marginBottom: "24px" } },
         [
-          { label: lang === "bg" ? "Активни прогнози" : "Predictions", val: stats.total, col: t.text },
-          { label: lang === "bg" ? "Успеваемост" : "Win Rate", val: stats.winRate + "%", col: t.accent },
-          { label: lang === "bg" ? "Средна увереност" : "Avg Confidence", val: stats.avgConf + "%", col: "#38bdf8" },
-          { label: lang === "bg" ? "Познати мачове" : "Won", val: stats.wonCount, col: "#fbbf24" },
-        ].map((s, idx) =>
-          h("div", { key: idx, style: { background: t.card, border: "1px solid " + t.border, borderRadius: "12px", padding: "16px" } },
-            h("div", { style: { fontSize: "12px", color: t.muted, marginBottom: "4px" } }, s.label),
+          { l: lang === "bg" ? "Активни прогнози" : "Predictions", v: stats.total, c: t.text },
+          { l: lang === "bg" ? "Успеваемост" : "Win Rate", v: stats.winRate + "%", c: t.accent },
+          { l: lang === "bg" ? "Средна увереност" : "Avg Confidence", v: stats.avgConf + "%", c: "#38bdf8" },
+          { l: lang === "bg" ? "Познати мачове" : "Won", v: stats.wonCount, c: "#fbbf24" },
+        ].map((s, i) =>
+          h("div", { key: i, style: { background: t.card, border: "1px solid " + t.border, borderRadius: "12px", padding: "16px" } },
+            h("div", { style: { fontSize: "12px", color: t.muted, marginBottom: "4px" } }, s.l),
+            h("div", { style: { fontSize: "24px", fontWeight: "800", color: s.c } }, s.v)
+          )
+        )
+      ),
