@@ -55,7 +55,7 @@ export default function BtagolApp() {
 
   useEffect(() => { fetchMatches(); }, []);
 
-  const stats = useMemo(() => {
+    const stats = useMemo(() => {
     const fin = matches.filter((m) => m.status === "won" || m.status === "lost");
     const won = matches.filter((m) => m.status === "won");
     const winRate = fin.length ? Math.round((won.length / fin.length) * 100) : 78;
@@ -101,6 +101,7 @@ export default function BtagolApp() {
     if (navigator.clipboard) navigator.clipboard.writeText(txt);
     alert(lang === "bg" ? "Прогнозата е копирана!" : "Copied!");
   };
+
   const handleAddMatch = async (e) => {
     e.preventDefault();
     const payload = {
@@ -127,12 +128,11 @@ export default function BtagolApp() {
     }
   };
 
-  const t = {
+    const t = {
     bg: darkMode ? "#0b111e" : "#f1f5f9", card: darkMode ? "#131c2e" : "#ffffff",
     border: darkMode ? "#22304a" : "#cbd5e1", text: darkMode ? "#f1f5f9" : "#0f172a",
     muted: darkMode ? "#94a3b8" : "#64748b", accent: "#10b981", inp: darkMode ? "#0d1525" : "#f8fafc",
   };
-
   const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
   const btn = (act) => ({ padding: "8px 14px", borderRadius: "8px", border: "1px solid " + (act ? t.accent : t.border), background: act ? t.accent : t.inp, color: act ? "#052e16" : t.text, fontWeight: "700", fontSize: "13px", cursor: "pointer" });
   const inp = { padding: "10px", borderRadius: "8px", border: "1px solid " + t.border, background: t.inp, color: t.text, fontSize: "14px", width: "100%", boxSizing: "border-box" };
@@ -162,12 +162,10 @@ export default function BtagolApp() {
           { l: lang === "bg" ? "Успеваемост" : "Win Rate", v: stats.winRate + "%", c: t.accent },
           { l: lang === "bg" ? "Средна увереност" : "Avg Confidence", v: stats.avgConf + "%", c: "#38bdf8" },
           { l: lang === "bg" ? "Познати мачове" : "Won", v: stats.wonCount, c: "#fbbf24" },
-        ].map((s, i) =>
-          h("div", { key: i, style: { background: t.card, border: "1px solid " + t.border, borderRadius: "12px", padding: "16px" } },
-            h("div", { style: { fontSize: "12px", color: t.muted, marginBottom: "4px" } }, s.l),
-            h("div", { style: { fontSize: "24px", fontWeight: "800", color: s.c } }, s.v)
-          )
-        )
+        ].map((s, i) => h("div", { key: i, style: { background: t.card, border: "1px solid " + t.border, borderRadius: "12px", padding: "16px" } },
+          h("div", { style: { fontSize: "12px", color: t.muted, marginBottom: "4px" } }, s.l),
+          h("div", { style: { fontSize: "24px", fontWeight: "800", color: s.c } }, s.v)
+        ))
       ),
       featured && h("div", { style: { background: "linear-gradient(135deg, rgba(16,185,129,0.18), rgba(19,28,46,0.95))", border: "1px solid rgba(16,185,129,0.5)", borderRadius: "16px", padding: "20px", marginBottom: "24px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "16px" } },
         h("div", null,
@@ -182,9 +180,7 @@ export default function BtagolApp() {
         )
       ),
       h("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "12px", marginBottom: "18px" } },
-        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
-          LEAGUES.map((l) => h("button", { key: l.id, onClick: () => setSelectedLeague(l.id), style: { ...btn(selectedLeague === l.id), borderRadius: "99px" } }, lang === "bg" ? l.bg : l.en))
-        ),
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, LEAGUES.map((l) => h("button", { key: l.id, onClick: () => setSelectedLeague(l.id), style: { ...btn(selectedLeague === l.id), borderRadius: "99px" } }, lang === "bg" ? l.bg : l.en))),
         h("input", { type: "text", value: searchQuery, onChange: (e) => setSearchQuery(e.target.value), placeholder: lang === "bg" ? "Търси отбор..." : "Search team...", style: { ...inp, width: "240px" } })
       ),
       h("div", { style: { display: "flex", gap: "8px", borderBottom: "1px solid " + t.border, paddingBottom: "12px", marginBottom: "20px" } },
@@ -207,3 +203,17 @@ export default function BtagolApp() {
               h("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "12px" } },
                 h("div", { style: { fontSize: "18px", fontWeight: "800" } }, m.home_team_bg, h("span", { style: { color: t.muted, fontWeight: "400" } }, " vs "), m.away_team_bg),
                 h("div", { style: { display: "flex", gap: "8px" } },
+                  h("span", { style: { background: "rgba(16,185,129,0.15)", color: t.accent, padding: "5px 10px", borderRadius: "8px", fontWeight: "800" } }, "Знак: " + m.prediction_1x2 + " (@" + getOdd(m.confidence) + ")"),
+                  h("span", { style: { background: t.inp, border: "1px solid " + t.border, padding: "5px 10px", borderRadius: "8px", fontSize: "13px" } }, "Точен: " + m.correct_score)
+                )
+              ),
+              h("div", { style: { marginBottom: "12px" } },
+                h("div", { style: { display: "flex", justifyContent: "space-between", fontSize: "12px", marginBottom: "4px" } },
+                  h("span", { style: { color: t.muted } }, m.prediction_goals),
+                  h("span", { style: { color: t.accent, fontWeight: "700" } }, "Увереност: " + m.confidence + "%")
+                ),
+                h("div", { style: { width: "100%", height: "6px", background: t.inp, borderRadius: "99px", overflow: "hidden" } }, h("div", { style: { width: (m.confidence || 65) + "%", height: "100%", background: t.accent } }))
+              ),
+              h("div", { style: { display: "flex", justifyContent: "space-between", paddingTop: "12px", borderTop: "1px solid " + t.border } },
+                h("div", { style: { display: "flex", gap: "8px" } },
+                  h("button", { onClick: () => setModalMatch(m), style: btn(false) }, lang === "bg" ? "Анализ" : "Analysis"),
