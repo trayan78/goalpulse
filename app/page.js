@@ -24,8 +24,9 @@ def poisson(k, lamb):
     return (lamb ** k) * math.exp(-lamb) / math.factorial(k)
 
 def team_strength(name):
-    h = int(hashlib.md5(name.encode("utf-8")).hexdigest()[:8], 16)
-    return 0.85 + (h % 95) / 100.0
+    digest = hashlib.md5(name.encode("utf-8")).hexdigest()
+    num = int(digest, 16)
+    return 0.85 + (num % 95) / 100.0
 
 def calculate_predictions(home_en, away_en, home_bg, away_bg):
     h_str = team_strength(home_en)
@@ -71,15 +72,17 @@ def calculate_predictions(home_en, away_en, home_bg, away_bg):
         conf = min(68, max(54, int(prob_x * 100) + 22))
 
     goals_txt = "Над 2.5 / Over 2.5" if prob_over25 > 0.48 else "Под 2.5 / Under 2.5"
-    btts_txt = "Да / Yes" if prob_btts > 0.50 else "Не / No"
+    btts_bg = "Да" if prob_btts > 0.50 else "Не"
+    btts_en = "Yes" if prob_btts > 0.50 else "No"
+    btts_txt = f"{btts_bg} / {btts_en}"
 
     analysis_bg = (
         f"Алгоритъмът на BTAGOL оценява очакваните голове (xG) на {home_xg} за {home_bg} срещу {away_xg} за {away_bg}. "
-        f"Основна прогноза: {pred_1x2} (увереност {conf}%), Гол/Гол: {btts_txt.split(' / ')[0]}, очакван точен резултат {best_score}."
+        f"Основна прогноза: {pred_1x2} (увереност {conf}%), Гол/Гол: {btts_bg}, очакван точен резултат {best_score}."
     )
     analysis_en = (
         f"BTAGOL model estimates expected goals (xG) at {home_xg} for {home_en} vs {away_xg} for {away_en}. "
-        f"Main pick: {pred_1x2} ({conf}% confidence), BTTS: {btts_txt.split(' / ')[1]}, projected score {best_score}."
+        f"Main pick: {pred_1x2} ({conf}% confidence), BTTS: {btts_en}, projected score {best_score}."
     )
 
     return pred_1x2, goals_txt, btts_txt, best_score, ht_ft, conf, analysis_bg, analysis_en
@@ -89,7 +92,8 @@ def run():
     yesterday = (now - timedelta(days=1)).strftime("%Y-%m-%d")
     next_days = (now + timedelta(days=5)).strftime("%Y-%m-%d")
 
-    url = "https://" + "api.football-data.org/v4/matches?dateFrom=" + yesterday + "&dateTo=" + next_days
+    base_api = "https://football-data.org"
+    url = f"{base_api}?dateFrom={yesterday}&dateTo={next_days}"
     headers = {"X-Auth-Token": FOOTBALL_API_KEY}
 
     resp = requests.get(url, headers=headers)
@@ -97,7 +101,7 @@ def run():
         print("API Error:", resp.status_code, resp.text)
         return
 
-    matches = resp.json().get("matches", [])
+    matches = resp.json().get("matches", list())
     print(f"Намерени мачове ({yesterday} до {next_days}): {len(matches)}")
 
     sb_headers = {
@@ -108,11 +112,11 @@ def run():
     }
 
     for m in matches:
-        ext_id = m["id"]
-        match_status = m["status"]
+        ext_id = m.get("id")
+        match_status = m.get("status")
 
         if match_status == "FINISHED":
-            ft = m.get("score", {}).get("fullTime", {})
+            ft = m.get("score", dict()).get("fullTime", dict())
             h_goals = ft.get("home")
             a_goals = ft.get("away")
             if h_goals is not None and a_goals is not None:
@@ -124,7 +128,7 @@ def run():
                     headers=sb_headers
                 )
                 if check_r.status_code == 200 and len(check_r.json()) > 0:
-                    existing = check_r.json()[0]
+                    existing = check_r.json().pop(0)
                     is_won = "won" if existing.get("prediction_1x2") == actual_1x2 else "lost"
                     requests.patch(
                         f"{SUPABASE_URL}/rest/v1/matches?external_id=eq.{ext_id}",
@@ -134,11 +138,14 @@ def run():
                     print(f"Обновен резултат: {ext_id} -> {actual_score} ({is_won})")
             continue
 
-        match_date = m["utcDate"]
-        league_en = m["competition"]["name"]
+        match_date = m.get("utcDate")
+        comp = m.get("competition", dict())
+        league_en = comp.get("name", "Football")
         league_bg = LEAGUES_BG.get(league_en, league_en)
-        home_en = m["homeTeam"]["shortName"] or m["homeTeam"]["name"]
-        away_en = m["awayTeam"]["shortName"] or m["awayTeam"]["name"]
+        home_obj = m.get("homeTeam", dict())
+        away_obj = m.get("awayTeam", dict())
+        home_en = home_obj.get("shortName") or home_obj.get("name", "Home")
+        away_en = away_obj.get("shortName") or away_obj.get("name", "Away")
 
         pred_1x2, pred_goals, pred_btts, score, ht_ft, conf, an_bg, an_en = calculate_predictions(
             home_en, away_en, home_en, away_en
